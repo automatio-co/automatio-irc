@@ -66,7 +66,7 @@ def request(job, method, path, body=None):
     }
     if method == "POST":
         options["postfields"] = json.dumps(body)
-    weechat.hook_url("url:" + API + path, options, 120000, "response_cb", token)
+    weechat.hook_url(API + path, options, 120000, "response_cb", token)
 
 
 def response_cb(token, url, options, result):
