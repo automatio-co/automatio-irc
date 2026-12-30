@@ -131,7 +131,7 @@ sub cmd_automatio {
     my $id = fileno($reader);
     $running{$id} = { fh => $reader, out => '' };
     $running{$id}{tag} = Irssi::input_add($id, Irssi::INPUT_READ(), \&read_child, [$id]);
-    show($word eq 'search' ? "Searching: $args" : $word eq 'read' ? "Reading: $args" : "Working on: $args");
+    show(($word eq 'search' ? 'Searching' : $word eq 'read' ? 'Reading' : 'Working on') . ": $rest");
 }
 
 Irssi::settings_add_str('automatio', 'automatio_key', '');
