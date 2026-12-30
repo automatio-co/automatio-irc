@@ -66,4 +66,28 @@ expect "$work/irssi.txt" "TASK-DONE-é"
 expect "$work/irssi.txt" "Searching: Žđšč ü 日本"
 expect "$work/irssi.txt" "Found 100% of Žđšč ü 日本"
 expect "$work/irssi.txt" "page body of https://example.org/Žđšč-ü-日本"
+tmux kill-session -t ir
+
+# A charset that is not UTF-8, and one irssi accepts but Perl's Encode does not know.
+# The query goes in as bytes through /script exec, the answer is read from the window log.
+charset_case() { # charset, query bytes as a Perl string
+  echo "== irssi with term_charset $1"
+  tmux new-session -d -s cs -x 200 -y 50 "irssi --home=$work/ir-$1"
+  sleep 4
+  type_line cs "/window log on $work/$1.log" 1
+  type_line cs "/set term_charset $1" 1
+  type_line cs "/set term_charset" 1
+  type_line cs "/script load $work/automatio.pl"
+  type_line cs "/set automatio_key good-key" 1
+  type_line cs "/script exec Irssi::command(\"automatio search $2\")" 5
+  pane cs
+  tmux kill-session -t cs
+  cat -v "$work/$1.log"
+  expect "$work/$1.log" "term_charset = $1"
+  if grep -qaiE "error in script|undefined value" "$work/$1.log"; then echo "SCRIPT ERROR with $1"; fail=1; fi
+}
+charset_case ISO-8859-2 '\xae\xf0\xb9\xe8 \xfc'
+expect "$work/ISO-8859-2.log" "$(printf 'Found 100%% of \xae\xf0\xb9\xe8 \xfc')"
+charset_case ISO-IR-101 'cats'
+expect "$work/ISO-IR-101.log" "Found 100% of cats"
 exit $fail
