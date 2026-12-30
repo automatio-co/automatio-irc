@@ -83,7 +83,7 @@ charset_case() { # charset, query bytes as a Perl string
   pane cs
   tmux kill-session -t cs
   cat -v "$work/$1.log"
-  expect "$work/$1.log" "term_charset = $1"
+  expect "$work/$1.log" "term_charset $1"
   if grep -qaiE "error in script|undefined value" "$work/$1.log"; then echo "SCRIPT ERROR with $1"; fail=1; fi
 }
 charset_case ISO-8859-2 '\xae\xf0\xb9\xe8 \xfc'
