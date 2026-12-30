@@ -1,0 +1,12 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  clients:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y weechat-curses weechat-python weechat-plugins irssi libio-socket-ssl-perl tmux
+      - run: weechat --version && irssi --version
+      - run: LANG=C.UTF-8 LC_ALL=C.UTF-8 test/run.sh
