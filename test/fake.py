@@ -6,7 +6,7 @@ polls = {}
 
 class Fake(BaseHTTPRequestHandler):
     def send(self, code, body):
-        data = json.dumps(body).encode()
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
