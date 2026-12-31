@@ -90,4 +90,19 @@ charset_case ISO-8859-2 '\xae\xf0\xb9\xe8 \xfc'
 expect "$work/ISO-8859-2.log" "$(printf 'Found 100%% of \xae\xf0\xb9\xe8 \xfc')"
 charset_case ISO-IR-101 'cats'
 expect "$work/ISO-IR-101.log" "Found 100% of cats"
+
+# A Perl where Encode finds no encoding at all: forced by replacing find_encoding.
+echo "== irssi without any encoding"
+tmux new-session -d -s ne -x 200 -y 50 "irssi --home=$work/ir-ne"
+sleep 4
+type_line ne "/script exec require Encode; no warnings; *Encode::find_encoding = sub { return undef };" 2
+type_line ne "/script load $work/automatio.pl"
+type_line ne "/automatio search cats" 3
+type_line ne "/echo irssi-still-here" 1
+pane ne > "$work/noencoding.txt"
+tmux kill-session -t ne
+cat "$work/noencoding.txt"
+expect "$work/noencoding.txt" "automatio: not loaded."
+expect "$work/noencoding.txt" "Unknown command: automatio"
+expect "$work/noencoding.txt" "irssi-still-here"
 exit $fail
